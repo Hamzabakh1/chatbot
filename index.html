@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classification Complète CAPEX/OPEX/SG&A</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .summary-card.capex { border-left-color: #ff6b6b; }
+        .summary-card.opex { border-left-color: #4ecdc4; }
+        .summary-card.sga { border-left-color: #45b7d1; }
+        .summary-card h3 { margin-bottom: 10px; font-size: 1.3em; }
+        .summary-card .count { font-size: 2.5em; font-weight: bold; margin: 10px 0; }
+        .summary-card .percentage { color: #666; font-size: 0.95em; }
+        
+        .controls {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .btn-active { background: #667eea; color: white; }
+        .btn-inactive { background: #e0e0e0; color: #666; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+        thead {
+            background: #f8f9fa;
+            border-bottom: 3px solid #667eea;
+        }
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:hover { background: #f8f9fa; }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+        .badge-capex { background: #ffe5e5; color: #d63031; }
+        .badge-opex { background: #e0f7f6; color: #00897b; }
+        .badge-sga { background: #e3f2fd; color: #1565c0; }
+        
+        .row-capex { background: rgba(255, 107, 107, 0.05); }
+        .row-opex { background: rgba(78, 205, 196, 0.05); }
+        .row-sga { background: rgba(69, 183, 209, 0.05); }
+        
+        footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Classification Complète</h1>
+            <p>CAPEX | OPEX | SG&A - Analyse détaillée de vos charges</p>
+        </header>
+
+        <div class="summary">
+            <div class="summary-card capex">
+                <h3>CAPEX</h3>
+                <div class="count">5</div>
+                <div class="percentage">13.9% des charges</div>
+                <p style="color: #999; margin-top: 10px; font-size: 0.9em;">Investissements durables</p>
+            </div>
+            <div class="summary-card opex">
+                <h3>OPEX</h3>
+                <div class="count">24</div>
+                <div class="percentage">66.7% des charges</div>
+                <p style="color: #999; margin-top: 10px; font-size: 0.9em;">Coûts d'exploitation</p>
+            </div>
+            <div class="summary-card sga">
+                <h3>SG&A</h3>
+                <div class="count">7</div>
+                <div class="percentage">19.4% des charges</div>
+                <p style="color: #999; margin-top: 10px; font-size: 0.9em;">Frais administratifs</p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-active" onclick="filterTable('all')">📋 Tous (36)</button>
+            <button class="btn btn-inactive" onclick="filterTable('CAPEX')">💰 CAPEX (5)</button>
+            <button class="btn btn-inactive" onclick="filterTable('OPEX')">⚙️ OPEX (24)</button>
+            <button class="btn btn-inactive" onclick="filterTable('SGA')">🏢 SG&A (7)</button>
+            <button class="btn btn-inactive" style="margin-left: auto;" onclick="exportCSV()">📥 Télécharger CSV</button>
+        </div>
+
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Charge Niv1</th>
+                        <th style="width: 20%;">Charge Niv2</th>
+                        <th style="width: 45%;">Article</th>
+                        <th style="width: 20%; text-align: center;">Classification</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>✓ Classification mise à jour: 12 Décembre 2025 | Document généré pour analyse comptable secteur Agricole</p>
+        </footer>
+    </div>
+
+    <script>
+        const data = [
+            ['Frais généraux', 'DIVERS', 'ASSISTANCE COMPTABLE FISCALE ET SOCIALE', 'SG&A'],
+            ['Frais généraux', 'DIVERS', 'CONSOMMATION DE L\'EAU', 'OPEX'],
+            ['Frais généraux', 'WATER AND ENERGY', 'EAU', 'OPEX'],
+            ['Frais généraux', 'DIVERS', 'ELECTRICITE', 'OPEX'],
+            ['Frais généraux', 'DIVERS', 'FRAIS DE DEPLACEMENTS', 'SG&A'],
+            ['Frais généraux', 'DIVERS', 'frais de téléphone', 'OPEX'],
+            ['Frais généraux', 'TRANSPORT', 'TRANSPORT OPERATIONNEL', 'OPEX'],
+            ['Frais généraux', 'TRANSPORT', 'TRANSPORT RECOLTE', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'BARE FER A BETON DIAMETRE 6mm', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'LES BADGES', 'OPEX'],
+            ['Intrants', 'Engrais', 'ACIDE NITRIQUE', 'OPEX'],
+            ['Intrants', 'Engrais', 'ACIDE SULFURIQUE', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'ABONNEMENT D ACCES', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'Accessoire pour cable isolé torsadé préassemblé tendu sur poteau', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'Accessoires pour cable isolé torsadé préassemblé tendu sur poteau', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'CHANGEMENT DE TRANSFORMATEUR DE 250 KVA A 400 KVA', 'CAPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'CONSTRUCTION DALLAGE EN BETON ZONE STATION', 'CAPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'POMPE EBARA 3D 50-200/15 KW', 'CAPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'POMPE LUMBER NMC 65/2000 T 15KW ITALIE', 'CAPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'GROUPE ELECTROGENE 200 KV', 'CAPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'Assurance véhicule', 'SG&A'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'ACQ POINTAGE MOBILE', 'SG&A'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'ACQ-LICENCE SUPPLEMENTAIRE', 'OPEX'],
+            ['Intrants', 'Pesticides', 'ACRAMITE', 'OPEX'],
+            ['Intrants', 'Engrais', 'ACTIBERRIES', 'OPEX'],
+            ['Intrants', 'EMBALLAGE', 'BARQUETTE INFIA K29 H26', 'OPEX'],
+            ['Intrants', 'EMBALLAGE', 'PALETTE CHEP BOIS 120*100 CM', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'LOCATION TRACTEUR', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'LOCATION CLARK', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'REPARATION TRACTEUR', 'OPEX'],
+            ['Intrants', 'OUTILLAGE/MATERIEL', 'NETTOYAGE CHIMIQUE', 'OPEX'],
+            ['Main d\'oeuvre', 'Arrachage', 'ABATTAGE DARBES', 'OPEX'],
+            ['Main d\'oeuvre', 'Pointage', 'AGENT DE SAISIE', 'SG&A'],
+            ['Main d\'oeuvre', 'GENERALE', 'AID POINTEUR', 'SG&A'],
+            ['Main d\'oeuvre', 'SOUS-SERRE', 'Arrachage', 'OPEX'],
+            ['Main d\'oeuvre', 'GENERALE', 'ASSISTANT QUALITE', 'SG&A']
+        ];
+
+        let currentFilter = 'all';
+
+        function renderTable(filter = 'all') {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(row => {
+                if (filter !== 'all' && row[3] !== filter) return;
+                
+                const tr = document.createElement('tr');
+                tr.className = `row-${row[3].toLowerCase()}`;
+                tr.innerHTML = `
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                    <td>${row[2]}</td>
+                    <td style="text-align: center;">
+                        <span class="badge badge-${row[3].toLowerCase()}">${row[3]}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterTable(type) {
+            currentFilter = type;
+            renderTable(type === 'all' ? 'all' : type);
+            
+            // Update button states
+            document.querySelectorAll('.controls .btn').forEach((btn, idx) => {
+                btn.classList.remove('btn-active', 'btn-inactive');
+                const filters = ['all', 'CAPEX', 'OPEX', 'SGA'];
+                if (filters[idx] === type) {
+                    btn.classList.add('btn-active');
+                } else {
+                    btn.classList.add('btn-inactive');
+                }
+            });
+        }
+
+        function exportCSV() {
+            let csv = 'Charge_niv1,Charge_niv2,Charge_Article,Classification\n';
+            data.forEach(row => {
+                csv += `"${row[0]}","${row[1]}","${row[2]}","${row[3]}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'classification_complete.csv';
+            a.click();
+        }
+
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>
